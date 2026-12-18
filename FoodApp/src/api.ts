@@ -25,3 +25,8 @@ export function saveLoggedInUser(user: FoodItUser) {
   localStorage.setItem("foodit-user", JSON.stringify({ id: String(id), name, email }));
   window.dispatchEvent(new Event("foodit-auth"));
 }
+
+export function clearLoggedInUser() {
+  localStorage.removeItem("foodit-user");
+  window.dispatchEvent(new Event("foodit-auth"));
+}
