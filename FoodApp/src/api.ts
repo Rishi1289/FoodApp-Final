@@ -12,7 +12,7 @@ export type FoodItUser = {
   password: string;
 };
 
-export function getSavedUser(): FoodItUser | null {
+export function getSavedUser(): FoodItSession | null {
   try {
     return JSON.parse(localStorage.getItem("foodit-user") || "null");
   } catch {
