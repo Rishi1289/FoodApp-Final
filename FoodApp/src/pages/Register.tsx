@@ -25,7 +25,7 @@ const Register = () => {
     const { name, email, password, confirmPassword } = formData;
     if (!name.trim()) return "Please enter your name.";
     if (!email.trim()) return "Please enter your email.";
-    if (!/^\\S+@\\S+\\.\\S+$/.test(email)) return "Please enter a valid email.";
+    if (!/^\S+@\S+\.\S+$/.test(email)) return "Please enter a valid email.";
     if (password.length < 4) return "Password must be at least 4 characters.";
     if (password !== confirmPassword) return "Passwords do not match.";
     return "";
