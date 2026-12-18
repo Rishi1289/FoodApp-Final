@@ -12,6 +12,8 @@ export type FoodItUser = {
   password: string;
 };
 
+export type FoodItSession = Pick<FoodItUser, "id" | "name" | "email">;
+
 export function getSavedUser(): FoodItSession | null {
   try {
     return JSON.parse(localStorage.getItem("foodit-user") || "null");
