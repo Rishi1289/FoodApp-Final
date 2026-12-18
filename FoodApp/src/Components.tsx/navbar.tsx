@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import Search from "./Search";
+import { clearLoggedInUser } from "../api";
 import "./navbar.css";
 
 
@@ -28,7 +29,7 @@ const Navbar = ({ cartCount }: NavbarProps) => {
         </Link>
 
         <div className="loginnav">
-          <Link to="/Login">Logout</Link>
+          <Link to="/Login" onClick={clearLoggedInUser}>Logout</Link>
         </div>
       </div>
     </div>
