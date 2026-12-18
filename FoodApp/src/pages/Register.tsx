@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { api, saveLoggedInUser } from "../api";
+import type { FoodItUser } from "../api";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -14,7 +16,7 @@ const Register = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -23,55 +25,50 @@ const Register = () => {
     const { name, email, password, confirmPassword } = formData;
     if (!name.trim()) return "Please enter your name.";
     if (!email.trim()) return "Please enter your email.";
-    if (!/^\S+@\S+\.\S+$/.test(email)) return "Please enter a valid email.";
+    if (!/^\\S+@\\S+\\.\\S+$/.test(email)) return "Please enter a valid email.";
     if (password.length < 4) return "Password must be at least 4 characters.";
     if (password !== confirmPassword) return "Passwords do not match.";
     return "";
   };
 
-  const submitRegister = (e) => {
+  const submitRegister = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
 
-    // 1. Validate FIRST
     const validationError = validate();
     if (validationError) {
       setError(validationError);
       return;
     }
 
-    // 2. Read existing users safely
-    const getData = JSON.parse(localStorage.getItem("User") || "[]");
-    const users = Array.isArray(getData) ? getData : [];
-
-    // 3. Check duplicate email
-    const exists = users.some(
-      (u) => u.email?.toLowerCase() === formData.email.toLowerCase()
-    );
-    if (exists) {
-      setError("An account with this email already exists.");
-      return;
-    }
-
-    // 4. Save only what's needed — note lowercase 'email' to match Login
-    const newUser = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      password: formData.password,
-      // do NOT store confirmPassword
-    };
-
-    localStorage.setItem("User", JSON.stringify([...users, newUser]));
-
     setLoading(true);
+    try {
+      const normalizedEmail = formData.email.trim().toLowerCase();
+      const { data: existingUsers } = await api.get<FoodItUser[]>("/users", {
+        params: { email: normalizedEmail },
+      });
 
-    // TODO: replace with real API call
-    setTimeout(() => {
-      setLoading(false);
+      if (existingUsers.length > 0) {
+        setError("An account with this email already exists.");
+        return;
+      }
+
+      const { data: newUser } = await api.post<FoodItUser>("/users", {
+        name: formData.name.trim(),
+        email: normalizedEmail,
+        password: formData.password,
+      });
+
+      saveLoggedInUser(newUser);
       alert("Sign up successfully");
       setFormData({ name: "", email: "", password: "", confirmPassword: "" });
       navigate("/");
-    }, 800);
+    } catch (requestError) {
+      console.error("Registration request failed:", requestError);
+      setError("Unable to connect to the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
