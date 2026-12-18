@@ -10,14 +10,14 @@ import RestaurantDetailspage from "./pages/RestaurantDetailspage";
 import Restaurants from "./pages/Restaurants";
 import Fooddetail from "./pages/Fooddetail";
 import { api, getSavedUser } from "./api";
-import type { FoodItUser } from "./api";
+import type { FoodItSession } from "./api";
 import { RestaurantProvider } from "./context/RestaurantContext";
 
 export type CartItem = { id: number; name: string; image: string; type: string; price: number; quantity: number };
 type CartRecord = { id: string; userId: string; items: CartItem[] };
 
 function App() {
-  const [currentUser, setCurrentUser] = useState<FoodItUser | null>(getSavedUser);
+  const [currentUser, setCurrentUser] = useState<FoodItSession | null>(getSavedUser);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
 
