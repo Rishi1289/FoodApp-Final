@@ -1,0 +1,27 @@
+import axios from "axios";
+
+export const api = axios.create({
+  baseURL: "http://localhost:3000",
+  headers: { "Content-Type": "application/json" },
+});
+
+export type FoodItUser = {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+};
+
+export function getSavedUser(): FoodItUser | null {
+  try {
+    return JSON.parse(localStorage.getItem("foodit-user") || "null");
+  } catch {
+    return null;
+  }
+}
+
+export function saveLoggedInUser(user: FoodItUser) {
+  const { id, name, email } = user;
+  localStorage.setItem("foodit-user", JSON.stringify({ id, name, email }));
+  window.dispatchEvent(new Event("foodit-auth"));
+}
