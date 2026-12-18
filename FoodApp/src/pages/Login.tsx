@@ -1,31 +1,33 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { api, saveLoggedInUser } from "../api";
+import type { FoodItUser } from "../api";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-  const submitLogin = (e) => {
+  const submitLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Email is", email);
-    console.log("Password is", password);
 
-    const stored = localStorage.getItem("User");
-    const getDetails = stored ? JSON.parse(stored) : [];
+    try {
+      const { data: users } = await api.get<FoodItUser[]>("/users", {
+        params: { email: email.trim().toLowerCase() },
+      });
 
-    // Ensure it's an array
-    const users = Array.isArray(getDetails) ? getDetails : [getDetails];
+      const matchedUser = users.find((user) => user.password === password);
 
-    const matchedUser = users.find(
-      (u) => u.email === email && u.password === password
-    );
-
-    if (matchedUser) {
-      alert("Login Successfully");
-      navigate("/Home");
-    } else {
-      alert("Password or Email is Incorrect");
+      if (matchedUser) {
+        saveLoggedInUser(matchedUser);
+        alert("Login Successfully");
+        navigate("/Home");
+      } else {
+        alert("Password or Email is Incorrect");
+      }
+    } catch (error) {
+      console.error("Login request failed:", error);
+      alert("Unable to connect to the server. Please try again.");
     }
   };
 
