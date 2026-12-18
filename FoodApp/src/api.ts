@@ -22,6 +22,6 @@ export function getSavedUser(): FoodItUser | null {
 
 export function saveLoggedInUser(user: FoodItUser) {
   const { id, name, email } = user;
-  localStorage.setItem("foodit-user", JSON.stringify({ id, name, email }));
+  localStorage.setItem("foodit-user", JSON.stringify({ id: String(id), name, email }));
   window.dispatchEvent(new Event("foodit-auth"));
 }
